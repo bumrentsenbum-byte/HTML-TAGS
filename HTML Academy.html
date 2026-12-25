@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HTML Academy</title>
+<meta name="claude:search" content="HTML Academy is a Mongolian-language website for learning HTML. Students read short tag lessons, write code with a live preview, take timed exams and earn XP and badges. It has a dark dashboard and a light mode.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#0b1020;--card:#151c33;--text:#e8ecff;--mut:#9aa4c7;--line:#2a345a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root.light{color-scheme:light;--bg:#f3f5fd;--card:#fff;--text:#161c33;--mut:#545d80;--line:#dbe0f2}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,sans-serif}
+.app{display:flex;min-height:100vh}
+nav{width:200px;flex:none;padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+main{flex:1;padding:20px;max-width:880px;min-width:0}
+button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;text-align:left}
+button{cursor:pointer;transition:border-color .2s}
+button:hover:not(:disabled){border-color:#7b7cff}
+button:disabled{opacity:.5;cursor:default}
+button.pri,nav button.on{background:linear-gradient(135deg,#3f66e8,#8a4ae8);color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.big{font-size:28px;font-weight:800}
+.mut{color:var(--mut)}
+progress{width:100%;accent-color:#7b6cff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.ed{position:relative;height:200px;background:#070b18;border-radius:12px;color:#dfe6ff}
+.ed pre,.ed textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:12px;font:14px/1.5 monospace;white-space:pre-wrap;word-break:break-all;overflow-y:scroll;border:0;text-align:left}
+.ed textarea{background:transparent;color:transparent;caret-color:#fff;resize:none}
+.ed b{color:#82b4ff;font-weight:400}
+iframe{width:100%;height:190px;background:#fff;border:1px solid var(--line);border-radius:12px}
+code{white-space:pre-wrap;display:block}
+.card.ok{border-color:#2fbf71}.card.no{border-color:#ef5b6e}
+.toast{position:fixed;right:16px;bottom:0;margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(max-width:700px){.app{display:block}nav{width:auto;flex-direction:row;overflow-x:auto;border:0;padding:10px}nav b{display:none}nav button{white-space:nowrap}main{padding:12px}}
+</style>
+</head>
+<body>
+<div id="root">Ачааллаж байна…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const html=htm.bind(React.createElement);
+const LV=['Анхан шат','Дунд шат','Ахисан шат'];
+
+/* ---------- Хичээлүүд: [түвшин, нэр, синтакс, тайлбар, жишээ, алдаа, даалгавар, шалгуур] ---------- */
+const L=[
+[0,'HTML гэж юу вэ, бүтэц','<!DOCTYPE html> <html> <head> <body>','HTML бол вэб хуудасны бүтцийг тодорхойлдог хэл. head хэсэгт хуудасны тухай мэдээлэл, body хэсэгт харагдах агуулга байна.','<!DOCTYPE html>\n<html lang="mn">\n<head><title>Миний хуудас</title></head>\n<body>Сайн уу!</body>\n</html>','Харагдах агуулгыг head дотор бичих.','body дотор h1 гарчиг нэмээрэй.',/<body[\s\S]*<h1>[^<]+<\/h1>[\s\S]*<\/body>/i],
+[0,'Гарчиг: h1–h6','<h1>Гарчиг</h1>','Гарчгийн 6 түвшин бий: h1 хамгийн чухал, h6 хамгийн бага. Хуудасны агуулгыг эрэмбэлнэ.','<h1>Миний сургууль</h1>\n<h2>Ангиуд</h2>','Зөвхөн үсгийг томруулах гэж гарчиг ашиглах.','h3 гарчиг нэмээрэй.',/<h3>[^<]+<\/h3>/i],
+[0,'p, br, hr','<p>Текст</p> <br> <hr>','p нь догол мөр, br нь мөр шилжүүлэх, hr нь хэвтээ зураас. br, hr хоёр хаах шошгогүй.','<p>Нэгдүгээр мөр<br>Хоёрдугаар мөр</p>\n<hr>','Зай гаргахдаа олон br дараалуулах.','Дахин нэг p догол мөр нэмээрэй.',/(<p>[\s\S]*?<\/p>[\s\S]*?){2}/i],
+[0,'Холбоос: a','<a href="URL">Текст</a>','Холбоос үүсгэнэ. href attribute очих хаягийг заана.','<a href="https://example.com">Вэбсайт үзэх</a>','href бичихээ мартах.','target="_blank" нэмж шинэ цонхонд нээгддэг болгоорой.',/<a[^>]*target="_blank"/i],
+[0,'Зураг: img','<img src="зам" alt="тайлбар">','Зураг оруулна. src нь зургийн зам, alt нь зураг харагдахгүй үед болон дэлгэц уншигчид зориулсан тайлбар.','<img src="cat.jpg" alt="Унтаж буй муур">','alt тайлбаргүй үлдээх.','width="150" attribute нэмээрэй.',/<img[^>]*width="150"/i],
+[0,'Жагсаалт: ul, ol, li','<ul><li>Мөр</li></ul>','ul нь дугааргүй, ol нь дугаартай жагсаалт. Мөр бүрийг li дотор бичнэ. Коммент: <!-- тайлбар -->','<!-- Хичээлүүд -->\n<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n</ul>','li-г ul эсвэл ol-гүй бичих.','Гурав дахь li мөр нэмээрэй.',/(<li>[\s\S]*?<\/li>[\s\S]*?){3}/i],
+[1,'Хүснэгт: table, tr, th, td','<table><tr><td></td></tr></table>','Өгөгдлийг хүснэгтээр харуулна: tr нь мөр, th нь толгой нүд, td нь энгийн нүд.','<table border="1">\n  <tr><th>Нэр</th><th>Оноо</th></tr>\n  <tr><td>Болд</td><td>95</td></tr>\n</table>','Хуудасны байрлал гаргахдаа хүснэгт ашиглах.','Нэг мөр (tr) нэмээрэй.',/(<tr>[\s\S]*?<\/tr>[\s\S]*?){3}/i],
+[1,'Форм: form, input, label, button','<form><label for="id"></label><input id="id"></form>','Хэрэглэгчээс мэдээлэл авна. label талбарыг нэрлэнэ, button илгээнэ.','<form>\n  <label for="name">Нэр:</label>\n  <input id="name">\n  <button>Илгээх</button>\n</form>','label-ийн for, input-ийн id таарахгүй байх.','type="email" талбар нэмээрэй.',/<input[^>]*type="email"/i],
+[1,'Semantic ба контейнер','<header> <nav> <main> <section> <article> <footer>','Semantic шошго хэсэг бүрийн үүргийг илэрхийлнэ. div, span бол утгагүй ерөнхий контейнер.','<header><h1>Блог</h1></header>\n<main><article>Анхны нийтлэл</article></main>','Бүх зүйлд div ашиглах.','footer хэсэг нэмээрэй.',/<footer>[\s\S]*<\/footer>/i],
+[2,'Attribute, meta, SEO, хүртээмж','<meta name="description" content="...">','meta нь хөтөч, хайлтын системд мэдээлэл өгнө. data-* attribute нэмэлт өгөгдөл хадгална. Хүртээмжийн тулд alt, label, зөв гарчгийн дарааллыг баримтална.','<meta name="viewport" content="width=device-width, initial-scale=1">\n<button data-id="7">Хадгалах</button>','viewport мартаж, хуудас утсан дээр жижиг харагдах.','name="description" бүхий meta нэмээрэй.',/<meta[^>]*name="description"/i]
+];
+
+/* ---------- Асуултууд: [хичээл, асуулт, зөв хариу, буруу хариунууд ('' бол нөхөх), тайлбар] ---------- */
+const Q=[
+[0,'Хуудсанд харагдах агуулга аль шошгонд байх вэ?','body','head|title|meta','body дотор харагдах агуулга байрлана.'],
+[0,'Үнэн үү, худал уу: title-ийн текст хөтчийн таб дээр харагдана.','Үнэн','Худал','title бол табын нэр.'],
+[1,'Хамгийн дээд түвшний гарчиг аль вэ?','h1','h6|head|title','h1 хамгийн чухал гарчиг.'],
+[1,'Алдааг ол: <h2>Сайн уу</h3>','Хаах шошго таарахгүй','h2 гэж шошго байхгүй|Текст буруу|Алдаагүй','h2-оор нээвэл h2-оор хаана.'],
+[2,'Нөхөх: мөр шилжүүлэх шошгын нэр юу вэ?','br','','br шошго мөр шилжүүлнэ.'],
+[2,'Юу харагдах вэ: <p>A<br>B</p>','A, доор нь B','AB нэг мөрөнд|A br B|Юу ч харагдахгүй','br мөрийг таслана.'],
+[3,'Нөхөх: <a ____="page.html">Дараах</a>','href','','href очих хаягийг заана.'],
+[3,'Холбоосыг шинэ цонхонд нээх нь аль вэ?','target="_blank"','target="new"|open="true"|rel="tab"','_blank нь шинэ цонх эсвэл таб.'],
+[4,'alt attribute ямар үүрэгтэй вэ?','Зургийг үгээр тайлбарлах','Зургийг томруулах|Хүрээ нэмэх|Холбоос болгох','Дэлгэц уншигч alt-ыг уншина.'],
+[4,'Үнэн үү, худал уу: img-д хаах шошго шаардлагатай.','Худал','Үнэн','img бол void element.'],
+[5,'Нөхөх: дугаартай жагсаалтын шошго юу вэ?','ol','','ol = ordered list.'],
+[5,'Тохируул: li шошгын үүрэг юу вэ?','Жагсаалтын мөр','Хүснэгтийн мөр|Холбоос|Догол мөр','li = list item.'],
+[6,'Хүснэгтийн мөрийг аль шошго үүсгэх вэ?','tr','td|th|row','tr = table row.'],
+[6,'Тохируул: th шошгын үүрэг юу вэ?','Толгой нүд','Энгийн нүд|Мөр|Хүснэгт','th = table header.'],
+[7,'Нөхөх: <label ____="n">Нэр</label><input id="n">','for','','for нь input-ийн id-тэй таарна.'],
+[7,'Алдааг ол: <label for="n">Нэр</label><input id="name">','for, id хоёр таарахгүй','input хаагдаагүй|label буруу шошго|Алдаагүй','Хоёр утга ижил байх ёстой.'],
+[8,'Хуудасны үндсэн агуулгын шошго аль вэ?','main','div|span|body','main нь гол агуулгыг заана.'],
+[8,'Үнэн үү, худал уу: div бол semantic шошго.','Худал','Үнэн','div ямар ч утга илэрхийлэхгүй.'],
+[9,'Утсанд зөв харагдуулах meta-гийн name юу вэ?','viewport','charset|mobile|screen','viewport дэлгэцийн өргөнд тааруулна.'],
+[9,'data-id attribute-ийг JavaScript-ээр яаж унших вэ?','el.dataset.id','el.data.id|el.attr.id|el.id.data','data-* утгууд dataset дотор байна.'],
+[9,'Аль товч хүртээмжтэй вэ?','<button>Хадгалах</button>','<div>Хадгалах</div>|<span>Хадгалах</span>|<p>Хадгалах</p>','button гарнаас ажиллана, уншигчид танигдана.'],
+[9,'SEO-д зөв зүйл аль нь вэ?','Тодорхой title бичих','Бүх текстийг зураг болгох|title-гүй орхих|Түлхүүр үгийг олон давтах','title хайлтын үр дүнд харагдана.'],
+[9,'Нөхөх: <meta ____="utf-8">','charset','','charset тэмдэгтийн кодчиллыг заана.']
+];
+
+const TPL=[['Профайл','<h1>Миний нэр</h1>\n<p>Би HTML сурч байна.</p>\n<ul>\n  <li>Хобби</li>\n</ul>','Зураг (alt-тай) болон холбоос нэм.'],
+['Сургууль','<header><h1>Манай сургууль</h1></header>\n<main>\n  <table border="1"><tr><th>Анги</th><td>11а</td></tr></table>\n</main>','nav болон footer нэм.'],
+['Бүртгэл','<form>\n  <label for="n">Нэр</label>\n  <input id="n">\n  <button>Бүртгүүлэх</button>\n</form>','Имэйл, нууц үгийн талбар нэм.']];
+
+const INIT={done:{},xp:0,streak:0,last:'',res:[],weak:[],theme:'dark'};
+const load=()=>{try{return {...INIT,...JSON.parse(localStorage.getItem('htmlAcademy'))}}catch(e){return INIT}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const isRight=(q,v)=>q[3]?v===q[2]:(v||'').trim().replace(/[<>]/g,'').toLowerCase()===q[2];
+const passed=(s,lv)=>s.res.some(r=>r.lv===lv&&r.score>=70);
+const open=(s,i)=>i===0||s.done[i]||s.done[i-1];
+const badges=s=>[['Анхны хичээл',Object.keys(s.done).length>0],['Анхны төгс оноо',s.res.some(r=>r.score===100)],['HTML Beginner',passed(s,0)],['Tag Master',Object.keys(s.done).length===L.length],['HTML Expert',passed(s,2)]];
+const hl=c=>c.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/(&lt;\/?[!\w-]*|\/?&gt;)/g,'<b>$1</b>')+'\n';
+
+function Editor({start,check}){
+  const [code,setCode]=useState(start),[out,setOut]=useState(start),[msg,setMsg]=useState('');
+  const pre=useRef();
+  const run=()=>{setOut(code);if(check)setMsg(check(code)?'✅ Даалгавар биеллээ!':'❌ Даалгавар хараахан биелээгүй. Кодоо засаад дахин ажиллуулаарай.')};
+  return html`<div>
+    <div className="ed"><pre ref=${pre} aria-hidden="true" dangerouslySetInnerHTML=${{__html:hl(code)}}/>
+    <textarea aria-label="HTML код" spellCheck=${false} autoCapitalize="off" value=${code} onChange=${e=>setCode(e.target.value)} onScroll=${e=>{pre.current.scrollTop=e.target.scrollTop}}/></div>
+    <div className="row"><button className="pri" onClick=${run}>▶ Ажиллуулах</button><button onClick=${()=>{setCode(start);setOut(start);setMsg('')}}>↺ Дахин эхлэх</button></div>
+    <p role="status">${msg}</p>
+    <iframe sandbox="" title="Үр дүн" srcDoc=${out}/></div>`;
+}
+
+function Ask({q,value,onPick,locked}){
+  const [opts]=useState(()=>q[3]?shuffle([q[2],...q[3].split('|')]):null);
+  return html`<div><p><b>${q[1]}</b></p>${opts
+    ?html`<div className="row">${opts.map(o=>html`<button key=${o} disabled=${locked} className=${value===o?'pri':''} onClick=${()=>onPick(o)}>${o}</button>`)}</div>`
+    :html`<input aria-label="Хариулт" placeholder="Хариултаа бичнэ үү" disabled=${locked} value=${value||''} onChange=${e=>onPick(e.target.value)}/>`}</div>`;
+}
+
+function Lesson({i,pass,done,back}){
+  const l=L[i],q=Q.find(x=>x[0]===i);
+  const [task,setTask]=useState(false),[v,setV]=useState(''),[checked,setChecked]=useState(false);
+  const quiz=checked&&isRight(q,v);
+  useEffect(()=>{if(task&&quiz)pass(i)},[task,quiz]);
+  return html`<div>
+    <button onClick=${back}>← Хичээлүүд</button>
+    <h2>${l[1]} ${done?'✅':''}</h2>
+    <code className="card">${l[2]}</code>
+    <p>${l[3]}</p>
+    <h3>Жишээ код</h3><code className="card">${l[4]}</code>
+    <div className="card no"><b>Түгээмэл алдаа: </b>${l[5]}</div>
+    <h3>Дасгал</h3><p>${l[6]}</p>
+    <${Editor} start=${l[4]} check=${c=>{const ok=c!==l[4]&&l[7].test(c);if(ok)setTask(true);return ok}}/>
+    <div className=${'card '+(checked?(quiz?'ok':'no'):'')}><h3>Бяцхан тест</h3>
+      <${Ask} q=${q} value=${v} onPick=${x=>{setV(x);setChecked(false)}}/>
+      <div className="row"><button onClick=${()=>setChecked(true)} disabled=${!v}>Шалгах</button></div>
+      ${checked&&html`<p>${quiz?'Зөв! '+q[4]:'Буруу байна, дахин оролдоорой.'}</p>`}</div>
+    <p className="mut">Дасгал ба тестийг хоёуланг нь гүйцэтгэвэл хичээл дуусаж, 20 XP авна.</p></div>`;
+}
+
+function Exam({s,finish}){
+  const [run,setRun]=useState(null),[ans,setAns]=useState({}),[left,setLeft]=useState(0),[score,setScore]=useState(null);
+  const start=lv=>{const qs=shuffle(Q.filter(q=>L[q[0]][0]===lv));setRun({lv,qs,id:Date.now()});setAns({});setScore(null);setLeft(qs.length*40);scrollTo(0,0)};
+  const submit=()=>{const wrong=run.qs.filter((q,i)=>!isRight(q,ans[i]));const n=Math.round((run.qs.length-wrong.length)/run.qs.length*100);setScore(n);finish(run.lv,n,[...new Set(wrong.map(q=>q[0]))].slice(0,3));scrollTo(0,0)};
+  useEffect(()=>{if(!run||score!==null)return;if(left<=0){submit();return}const t=setTimeout(()=>setLeft(left-1),1000);return()=>clearTimeout(t)},[run,left,score]);
+  if(!run)return html`<div><h2>Шалгалт</h2><p>Тэнцэх оноо: 70. Асуулт бүрд 40 секунд.</p>${LV.map((n,lv)=>html`<div key=${n} className="card"><b>${n}</b><p className="mut">${Q.filter(q=>L[q[0]][0]===lv).length} асуулт. Шилдэг оноо: ${Math.max(0,...s.res.filter(r=>r.lv===lv).map(r=>r.score))}</p><button className="pri" onClick=${()=>start(lv)}>Шалгалт эхлэх</button></div>`)}</div>`;
+  const end=score!==null;
+  return html`<div key=${run.id}><h2>${LV[run.lv]}</h2>
+    ${end?html`<div className=${'card '+(score>=70?'ok':'no')}><div className="big">${score}/100</div>${score>=70?'🎉 Тэнцлээ!':'Тэнцсэнгүй. Алдаагаа хараад дахин оролдоорой.'}<div className="row"><button className="pri" onClick=${()=>start(run.lv)}>Дахин өгөх</button><button onClick=${()=>setRun(null)}>Буцах</button></div></div>`
+      :html`<p role="timer" className="big">⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</p>`}
+    ${run.qs.map((q,i)=>html`<div key=${i} className=${'card '+(end?(isRight(q,ans[i])?'ok':'no'):'')}><${Ask} q=${q} value=${ans[i]} locked=${end} onPick=${v=>setAns(a=>({...a,[i]:v}))}/>
+      ${end&&html`<p>${isRight(q,ans[i])?'✅ Зөв':'❌ Буруу. Зөв хариу: '+q[2]}<br/><span className="mut">${q[4]}</span></p>`}</div>`)}
+    ${!end&&html`<button className="pri" onClick=${submit}>Шалгалт дуусгах</button>`}</div>`;
+}
+
+function App(){
+  const [s,set]=useState(load),[page,setPage]=useState('home'),[cur,setCur]=useState(null),[find,setFind]=useState(''),[tpl,setTpl]=useState(0),[toast,setToast]=useState('');
+  const got=badges(s).filter(b=>b[1]).map(b=>b[0]),seen=useRef(got);
+  useEffect(()=>{const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString();set(p=>p.last===t?p:{...p,last:t,streak:p.last===y?p.streak+1:1})},[]);
+  useEffect(()=>{try{localStorage.setItem('htmlAcademy',JSON.stringify(s))}catch(e){}document.documentElement.classList.toggle('light',s.theme==='light')},[s]);
+  useEffect(()=>{const fresh=got.filter(x=>!seen.current.includes(x));seen.current=got;if(fresh.length){setToast('🏆 Шинэ амжилт: '+fresh.join(', '));setTimeout(()=>setToast(''),3500)}},[got.join()]);
+  const go=(p,i=null)=>{setPage(p);setCur(i);scrollTo(0,0)};
+  const n=Object.keys(s.done).length,avg=s.res.length?Math.round(s.res.reduce((a,r)=>a+r.score,0)/s.res.length):0;
+  const next=L.findIndex((_,i)=>!s.done[i]);
+  const rec=[...new Set([...s.weak,next])].filter(i=>i>=0);
+  const item=i=>html`<button key=${i} disabled=${!open(s,i)} onClick=${()=>go('learn',i)}>${s.done[i]?'✅':open(s,i)?'📘':'🔒'} ${L[i][1]}</button>`;
+  return html`<div className="app">
+    <nav><b>HTML Academy</b>${[['home','🏠 Самбар'],['learn','📚 Хичээл'],['play','💻 Код бичих'],['exam','📝 Шалгалт']].map(([k,t])=>html`<button key=${k} className=${page===k?'on':''} onClick=${()=>go(k)}>${t}</button>`)}
+      <button onClick=${()=>set(p=>({...p,theme:p.theme==='dark'?'light':'dark'}))}>${s.theme==='dark'?'☀️ Цайвар':'🌙 Бараан'}</button></nav>
+    <main>
+    ${page==='home'&&html`<div><h1>Тавтай морил! 👋</h1>
+      <p>Нийт ахиц: ${n}/${L.length} хичээл</p><progress max=${L.length} value=${n}/>
+      <div className="grid">${[['Түвшин',Math.floor(s.xp/100)+1],['XP',s.xp],['Дараалсан өдөр','🔥 '+s.streak],['Дундаж оноо',avg]].map(([a,b])=>html`<div key=${a} className="card"><div className="mut">${a}</div><div className="big">${b}</div></div>`)}</div>
+      <button className="pri" onClick=${()=>go('learn',next<0?null:next)}>Үргэлжлүүлэн сурах</button>
+      <h3>Санал болгох хичээл</h3><div className="row">${rec.length?rec.map(item):'Бүх хичээлээ дуусгасан байна.'}</div>
+      <h3>Сүүлийн шалгалтууд</h3>${s.res.length?s.res.slice(-3).reverse().map((r,i)=>html`<p key=${i}>${LV[r.lv]}: <b>${r.score}/100</b> <span className="mut">${r.d}</span></p>`):html`<p className="mut">Шалгалт өгөөгүй байна. Шалгалт хэсгээс эхлээрэй.</p>`}
+      <h3>Амжилтууд</h3><div className="row">${badges(s).map(([a,ok])=>html`<span key=${a} className=${'card '+(ok?'ok':'mut')}>${ok?'🏆':'🔒'} ${a}</span>`)}</div></div>`}
+    ${page==='learn'&&(cur===null?html`<div><h2>Хичээлүүд</h2><input aria-label="Хайх" placeholder="Шошго хайх (ж: table)" value=${find} onChange=${e=>setFind(e.target.value)}/>
+      ${LV.map((name,lv)=>{const ids=L.map((_,i)=>i).filter(i=>L[i][0]===lv&&(L[i][1]+L[i][2]).toLowerCase().includes(find.toLowerCase()));return ids.length?html`<div key=${name}><h3>${name}</h3><div className="grid">${ids.map(item)}</div></div>`:null})}</div>`
+      :html`<${Lesson} key=${cur} i=${cur} done=${s.done[cur]} back=${()=>go('learn')} pass=${i=>set(p=>p.done[i]?p:{...p,done:{...p.done,[i]:true},xp:p.xp+20})}/>`)}
+    ${page==='play'&&html`<div><h2>Код бичих талбар</h2><div className="row">${TPL.map((t,i)=>html`<button key=${i} className=${tpl===i?'pri':''} onClick=${()=>setTpl(i)}>${t[0]}</button>`)}</div>
+      <p>🎯 Сорилт: ${TPL[tpl][2]}</p><${Editor} key=${tpl} start=${TPL[tpl][1]}/></div>`}
+    ${page==='exam'&&html`<${Exam} s=${s} finish=${(lv,score,weak)=>set(p=>({...p,weak,xp:p.xp+(score>=70&&!passed(p,lv)?50:0),res:[...p.res,{lv,score,d:new Date().toLocaleDateString()}]}))}/>`}
+    </main>
+    ${toast&&html`<div role="status" className="card toast">${toast}</div>`}</div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
